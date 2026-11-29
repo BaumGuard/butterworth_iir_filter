@@ -66,8 +66,8 @@ void expand_polynomial( complex double* poly, complex double* exp_poly, int degr
 
     for( int i = 1; i < degree; i++ ) {
         // Reset the coefficients of the expanded polynomial to 0
-        for( int i = 0; i <= degree; i++ ) {
-            exp_poly[i] = 0.0;
+        for( int j = 0; j <= degree; j++ ) {
+            exp_poly[j] = 0.0;
         }
 
         // Get next polynomial coefficient from the right side
