@@ -1,4 +1,23 @@
 public class ButterworthBandpass extends Filter {
+    /*
+    Create a Butterworth band pass filter
+
+    Args:
+    - fc       : Cutoff frequency in Hz
+    - bw       : Band width in Hz
+    - fs       : Sampling frequency in Hz
+    - degree   : Degree of the Butterworth filter
+
+    Throws ArithmeticException:
+    - Cutoff frequency too high
+        (The center frequency must be smaller than fs/2 and the band
+         may also not stretch to frequencies lower than 0 Hz or higher
+         than fs/2) -> Sampling theorem
+    - Negative frequency
+        (If fc or fs are negative - must be positive)
+    - Invalid degree
+        (The degree must be at least 2)
+    */
     public ButterworthBandpass( double fc, double bw, double fs, int degree ) {
         if( fc < 0.0 || fs < 0.0 || bw < 0.0 ) {
             throw new ArithmeticException( "ERROR: Negative frequency" );
@@ -99,6 +118,10 @@ public class ButterworthBandpass extends Filter {
     } /* ButterworthBandpass() */
 
 
+    /*
+    Print a description of the generated filter with the filter type,
+    its degree and its coefficients
+    */
     public void print_filter() {
         System.out.printf( "-------------------------------------------\n" );
         System.out.printf( "BUTTERWORTH BAND PASS FILTER " );

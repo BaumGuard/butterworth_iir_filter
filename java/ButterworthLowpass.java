@@ -1,4 +1,21 @@
 class ButterworthLowpass extends Filter {
+    /*
+    Create a Butterworth low pass filter
+
+    Args:
+    - fc       : Cutoff frequency in Hz
+    - fs       : Sampling frequency in Hz
+    - degree   : Degree of the Butterworth filter
+
+    Throws:
+    - Cutoff frequency to high
+        (Cutoff frequency too high - must be smaller than half the
+        sampling frequency fs) -> Sampling theorem
+    - Negative frequency
+        (If fc or fs are negative - must be positive)
+    - Invalid degree
+        (The degree must be at least 2)
+    */
     public ButterworthLowpass( double fc, double fs, int degree ) {
         if( fc >= fs/2.0 ) {
             throw new ArithmeticException( "ERROR: Cutoff frequency too high" );
@@ -74,6 +91,10 @@ class ButterworthLowpass extends Filter {
     } /* ButterworthLowpass() */
 
 
+    /*
+    Print a description of the generated filter with the filter type,
+    its degree and its coefficients
+    */
     public void print_filter() {
         System.out.printf( "-------------------------------------------\n" );
         System.out.printf( "BUTTERWORTH LOW PASS FILTER " );

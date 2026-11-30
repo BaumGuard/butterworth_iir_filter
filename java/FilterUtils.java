@@ -86,15 +86,10 @@ public class FilterUtils {
 
 
     /*
-    Create a string representation of a complex number
-    WARNING: This function does not check buffer sizes!
-            Use an array length of 32 or 64 or a larger one if you want
-            to deal with huge numbers.
+    Print a string representation of a complex number
 
     Args:
     - z    : A complex number
-    - str  : Pointer to the char array in which the string representation
-            should be stored
     */
     static void print_complex( Complex z ) {
         String str = "";
