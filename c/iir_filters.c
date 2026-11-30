@@ -1,4 +1,4 @@
-#include "butterworth_iir_filter.h"
+#include "iir_filters.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -6,7 +6,7 @@
 #include <math.h>
 
 
-struct filter_t {
+struct Filter {
     double* a;
     double* b;
     int degree;
@@ -47,7 +47,7 @@ Args:
 */
 void expand_polynomial( complex double* poly, complex double* exp_poly, int degree ) {
     // The coefficients of the partially expanded polynomial
-    // (left side of the multiplicatoin)
+    // (left side of the multiplication)
     complex double* left_poly =
         (complex double*) calloc( degree+1, sizeof(complex double) );
 
@@ -186,7 +186,7 @@ void complex_to_string( complex double z, char* str ) {
 /*----------------------------------------------------------------------------*/
 
 
-int butterworth_lpf_iir( filter_t** filter, double fc, double fs, int degree ) {
+int butterworth_lowpass( Filter** filter, double fc, double fs, int degree ) {
     if( fc >= fs/2.0 ) {
         return FILTERGEN__CUTOFF_FREQ_TOO_HIGH;
     }
@@ -197,7 +197,7 @@ int butterworth_lpf_iir( filter_t** filter, double fc, double fs, int degree ) {
         return FILTERGEN__INVALID_DEGREE;
     }
 
-    (*filter) = (filter_t*) malloc( sizeof(filter_t) );
+    (*filter) = (Filter*) malloc( sizeof(Filter) );
     (*filter)->a = (double*) calloc( degree+1, sizeof(double) );
     (*filter)->b = (double*) calloc( degree+1, sizeof(double) );
     (*filter)->degree = degree;
@@ -259,11 +259,11 @@ int butterworth_lpf_iir( filter_t** filter, double fc, double fs, int degree ) {
     }
 
     return FILTERGEN__SUCCESS;
-} /* butterworth_lpf_iir() */
+} /* butterworth_lowpass() */
 
 
 
-int butterworth_hpf_iir( filter_t** filter, double fc, double fs, int degree ) {
+int butterworth_highpass( Filter** filter, double fc, double fs, int degree ) {
     if( fc >= fs/2.0 ) {
         return FILTERGEN__CUTOFF_FREQ_TOO_HIGH;
     }
@@ -275,7 +275,7 @@ int butterworth_hpf_iir( filter_t** filter, double fc, double fs, int degree ) {
     }
 
 
-    (*filter) = (filter_t*) malloc( sizeof(filter_t) );
+    (*filter) = (Filter*) malloc( sizeof(Filter) );
     (*filter)->a = (double*) calloc( degree+1, sizeof(double) );
     (*filter)->b = (double*) calloc( degree+1, sizeof(double) );
     (*filter)->degree = degree;
@@ -337,11 +337,11 @@ int butterworth_hpf_iir( filter_t** filter, double fc, double fs, int degree ) {
     }
 
     return FILTERGEN__SUCCESS;
-} /* butterworth_hpf_iir() */
+} /* butterworth_highpass() */
 
 
 
-int butterworth_bpf_iir( filter_t** filter, double fc, double bw, double fs, int degree ) {
+int butterworth_bandpass( Filter** filter, double fc, double bw, double fs, int degree ) {
     if( fc < 0.0 || fs < 0.0 || bw < 0.0 ) {
         return FILTERGEN__NEGATIVE_FREQ;
     }
@@ -353,7 +353,7 @@ int butterworth_bpf_iir( filter_t** filter, double fc, double bw, double fs, int
     }
 
 
-    (*filter) = (filter_t*) malloc( sizeof(filter_t) );
+    (*filter) = (Filter*) malloc( sizeof(Filter) );
     (*filter)->a = (double*) calloc( 2*degree+1, sizeof(double) );
     (*filter)->b = (double*) calloc( 2*degree+1, sizeof(double) );
     (*filter)->degree = 2*degree;
@@ -381,6 +381,7 @@ int butterworth_bpf_iir( filter_t** filter, double fc, double bw, double fs, int
         double theta = (M_PI + 2.0*M_PI*k) / (2.0 * degree) + M_PI/2.0;
         complex double s_pole = cexp( theta*I );
 
+
         s_poles[2*k] =
             BW / (2.0*F0) * s_pole -
             I * csqrt( 1.0 - cpow(BW/(2.0*F0) * s_pole, 2.0) );
@@ -401,14 +402,14 @@ int butterworth_bpf_iir( filter_t** filter, double fc, double bw, double fs, int
              ( 1.0 - s_poles[2*k+1]/(2.0*fs) );
     }
 
-    complex double numerator_poly[2*degree];
+
     for( int i = 0; i < degree; i++ ) {
-        numerator_poly[i] = 1.0;
-        numerator_poly[degree+i] = -1.0;
+        (*filter)->zeros[i] = 1.0;
+        (*filter)->zeros[degree+i] = -1.0;
     }
 
     complex double b_coeffs_complex[2*degree+1];
-    expand_polynomial( numerator_poly, b_coeffs_complex, 2*degree );
+    expand_polynomial( (*filter)->zeros, b_coeffs_complex, 2*degree );
 
     // Calculate the numerator coefficients (a coefficients)
     complex double a_coeffs_complex[2*degree+1];
@@ -423,13 +424,14 @@ int butterworth_bpf_iir( filter_t** filter, double fc, double bw, double fs, int
     complex double a_sum = 0.0, b_sum = 0.0;
 
     for( int i = 0; i <= 2 * degree; i++ ) {
-        complex double zi = cexp(-I * w0 * i);
+        complex double zi = cexp(-I * w0 * (double)i);
 
         a_sum += a_coeffs[i] * zi;
         b_sum += b_coeffs[i] * zi;
     }
 
     double gain_normalization = cabs(a_sum / b_sum);
+    printf("%f %f - %f %f\n", creal(a_sum), cimag(a_sum), creal(b_sum), cimag(b_sum));
 
     // Normalize the numerator (b) coefficients and turn around their order
     // to map e.g. z^0 to z^-2 and z^1 to z^-1
@@ -441,13 +443,13 @@ int butterworth_bpf_iir( filter_t** filter, double fc, double bw, double fs, int
     }
 
     return FILTERGEN__SUCCESS;
-} /* butterworth_bpf_iir() */
+} /* butterworth_bandpass() */
 
 
 /*----------------------------------------------------------------------------*/
 
 
-void run_filter( filter_t* filter, double* input, double* output, int buf_size ) {
+void run_filter( Filter* filter, double* input, double* output, int buf_size ) {
     for( int i = 0; i < buf_size; i++ ) {
         for( int j = filter->degree; j >= 1 ; j-- ) {
             filter->x[j] = filter->x[j-1];
@@ -469,7 +471,7 @@ void run_filter( filter_t* filter, double* input, double* output, int buf_size )
 } /* run_filter() */
 
 
-void print_filter( filter_t* filter ) {
+void print_filter( Filter* filter ) {
     if( filter == NULL ) {
         return;
     }
@@ -520,7 +522,7 @@ void print_filter( filter_t* filter ) {
 } /* print_filter() */
 
 
-void destroy_filter( filter_t* filter ) {
+void destroy_filter( Filter* filter ) {
     if( filter != NULL ) {
         free( filter->a );
         free( filter->b );

@@ -3,7 +3,7 @@
 
 #include <complex.h>
 
-typedef struct filter_t filter_t;
+typedef struct Filter Filter;
 
 
 enum Status {
@@ -37,7 +37,7 @@ Returns:
               FILTERGEN__INVALID_DEGREE
                 (The degree must be at least 2)
 */
-int butterworth_lpf_iir( filter_t** filter, double fc, double fs, int degree );
+int butterworth_lowpass( Filter** filter, double fc, double fs, int degree );
 
 
 /*
@@ -62,7 +62,7 @@ Returns:
               FILTERGEN__INVALID_DEGREE
                 (The degree must be at least 2)
 */
-int butterworth_hpf_iir( filter_t** filter, double fc, double fs, int degree );
+int butterworth_highpass( Filter** filter, double fc, double fs, int degree );
 
 
 /*
@@ -89,7 +89,7 @@ Returns:
               FILTERGEN__INVALID_DEGREE
                 (The degree must be at least 2)
 */
-int butterworth_bpf_iir( filter_t** filter, double fc, double bw, double fs, int degree );
+int butterworth_bandpass( Filter** filter, double fc, double bw, double fs, int degree );
 
 /*
 Send samples through the IIR filter
@@ -101,7 +101,7 @@ Args:
               as the input array)
  - buf_size : Number of samples in the input/output buffer
 */
-void run_filter( filter_t* filter, double* input, double* output, int buf_size );
+void run_filter( Filter* filter, double* input, double* output, int buf_size );
 
 
 /*
@@ -111,7 +111,7 @@ its degree and its coefficients
 Args:
  - filter   : Pointer to the filter handle
 */
-void print_filter( filter_t* filter );
+void print_filter( Filter* filter );
 
 
 /*
@@ -120,6 +120,6 @@ Deallocate the memory for the filter handle
 Args:
  - filter   : Pointer to the filter handle
 */
-void destroy_filter( filter_t* filter );
+void destroy_filter( Filter* filter );
 
 #endif
