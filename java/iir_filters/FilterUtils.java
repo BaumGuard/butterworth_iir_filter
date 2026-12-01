@@ -149,4 +149,52 @@ public class FilterUtils {
 
         System.out.printf( "i" );
     } /* complex_to_string() */
+
+
+    /*
+    Print a frequency in Hz, kHz or MHz
+
+    Args:
+    - freq     : Frequency in Hz
+    - newline  : Print a new line character at the end
+    */
+    public static void print_frequency( double freq, boolean newline ) {
+        double new_freq = 0.0;
+        if( freq < 1000.0 ) {
+            new_freq = freq;
+        }
+        else if( freq >= 1000.0 && freq < 1000000.0 ) {
+            new_freq = freq / 1000.0;
+        }
+        else if( freq >= 1000000.0 && freq < 1000000000.0 ) {
+            new_freq = freq / 1000000.0;
+        }
+
+        if( new_freq % 1.0 == 0.0 ) {
+            if( freq < 1000.0 ) {
+                System.out.printf( "% 4d Hz", (int)freq );
+            }
+            else if( freq >= 1000.0 && freq < 1000000.0 ) {
+                System.out.printf( "% 4d kHz", (int)(freq/1000.0) );
+            }
+            else if( freq >= 1000000.0 && freq < 1000000000.0 ) {
+                System.out.printf( "% 4d MHz", (int)(freq/1000000.0) );
+            }
+        }
+        else {
+            if( freq < 1000.0 ) {
+                System.out.printf( "%.3f Hz", freq );
+            }
+            else if( freq >= 1000.0 && freq < 1000000.0 ) {
+                System.out.printf( "%.3f kHz", (freq/1000.0) );
+            }
+            else if( freq >= 1000000.0 && freq < 1000000000.0 ) {
+                System.out.printf( "%.3f MHz", (freq/1000000.0) );
+            }
+        }
+
+        if( newline ) {
+            System.out.printf( "\n" );
+        }
+    } /* print_frequency() */
 }

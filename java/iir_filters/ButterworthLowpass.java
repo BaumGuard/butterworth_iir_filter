@@ -29,6 +29,10 @@ public class ButterworthLowpass extends Filter {
             throw new ArithmeticException( "ERROR: Invalid degree" );
         }
 
+
+        cutoff_freq = fc;
+        sample_freq = fs;
+
         a = new double[degree+1];
         b = new double[degree+1];
         this.degree = degree;
@@ -94,6 +98,36 @@ public class ButterworthLowpass extends Filter {
 
 
     /*
+    Send samples through the IIR filter
+
+    Args:
+    - input    : Array of input samples
+    - output   : Array to write the filtered samples into (must be of equal size
+                as the input array)
+    */
+    public void run_filter( double[] input, double[] output ) {
+        for( int i = 0; i < input.length; i++ ) {
+            for( int j = degree; j >= 1 ; j-- ) {
+                x[j] = x[j-1];
+                y[j] = y[j-1];
+            }
+
+            x[0] = input[i];
+            y[0] = 0.0;
+
+            for( int j = 0; j <= degree; j++ ) {
+                y[0] += b[j] * x[j];
+            }
+            for( int j = 1; j <= degree; j++ ) {
+                y[0] -= a[j] * y[j];
+            }
+
+            output[i] = y[0];
+        }
+    } /* run_filter() */
+
+
+    /*
     Print a description of the generated filter with the filter type,
     its degree and its coefficients
     */
@@ -101,7 +135,13 @@ public class ButterworthLowpass extends Filter {
         System.out.printf( "-------------------------------------------\n" );
         System.out.printf( "BUTTERWORTH LOW PASS FILTER " );
 
-        System.out.printf( "(Degree=%d)\n\n", degree );
+        System.out.printf( "(Degree=%d)\n", degree );
+
+        System.out.printf( "  Cutoff Frequency   : " );
+        FilterUtils.print_frequency( cutoff_freq, true );
+        System.out.printf( "  Sampling Frequency : " );
+        FilterUtils.print_frequency( sample_freq, true );
+        System.out.println();
 
         System.out.printf( "Poles (z plane)\n" );
 
@@ -131,7 +171,8 @@ public class ButterworthLowpass extends Filter {
     } /* print_filter() */
 
 
-
+    private double cutoff_freq;
+    private double sample_freq;
 
     private double[] a;
     private double[] b;

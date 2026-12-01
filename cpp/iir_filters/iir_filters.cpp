@@ -164,32 +164,57 @@ void complex_to_string( std::complex<double> z, char* str ) {
 
 
 
+/*
+Print a frequency in Hz, kHz or MHz
+
+Args:
+ - freq     : Frequency in Hz
+ - newline  : Print a new line character at the end
+*/
+void print_frequency( double freq, bool newline ) {
+    double new_freq;
+    if( freq < 1000.0 ) {
+        new_freq = freq;
+    }
+    else if( freq >= 1000.0 && freq < 1000000.0 ) {
+        new_freq = freq / 1000.0;
+    }
+    else if( freq >= 1000000.0 && freq < 1000000000.0 ) {
+        new_freq = freq / 1000000.0;
+    }
+
+    if( fmod(new_freq, 1.0) == 0.0 ) {
+        if( freq < 1000.0 ) {
+            printf( "% 4d Hz", (int)freq );
+        }
+        else if( freq >= 1000.0 && freq < 1000000.0 ) {
+            printf( "% 4d kHz", (int)(freq/1000.0) );
+        }
+        else if( freq >= 1000000.0 && freq < 1000000000.0 ) {
+            printf( "% 4d MHz", (int)(freq/1000000.0) );
+        }
+    }
+    else {
+        if( freq < 1000.0 ) {
+            printf( "%.3f Hz", freq );
+        }
+        else if( freq >= 1000.0 && freq < 1000000.0 ) {
+            printf( "%.3f kHz", (freq/1000.0) );
+        }
+        else if( freq >= 1000000.0 && freq < 1000000000.0 ) {
+            printf( "%.3f MHz", (freq/1000000.0) );
+        }
+    }
+
+    if( newline ) {
+        printf( "\n" );
+    }
+} /* print_frequency() */
+
+
 /*----------------------------------------------------------------------------*/
 
 // FILTER IMPLEMENTATIONS
-
-
-void Filter::run_filter( double* input, double* output, int buf_size ) {
-    for( int i = 0; i < buf_size; i++ ) {
-        for( int j = degree; j >= 1 ; j-- ) {
-            x[j] = x[j-1];
-            y[j] = y[j-1];
-        }
-
-        x[0] = input[i];
-        y[0] = 0.0;
-
-        for( int j = 0; j <= degree; j++ ) {
-            y[0] += b[j] * x[j];
-        }
-        for( int j = 1; j <= degree; j++ ) {
-            y[0] -= a[j] * y[j];
-        }
-
-        output[i] = y[0];
-    }
-} /* Filter::run_filter() */
-
 
 
 ButterworthLowpass::ButterworthLowpass( double fc, double fs, int degree ) {
@@ -202,6 +227,9 @@ ButterworthLowpass::ButterworthLowpass( double fc, double fs, int degree ) {
     if( degree < 2 ) {
         throw( FILTERGEN__INVALID_DEGREE );
     }
+
+    cutoff_freq = fc;
+    sample_freq = fs;
 
     a = new double[degree+1];
     b = new double[degree+1];
@@ -263,12 +291,38 @@ ButterworthLowpass::ButterworthLowpass( double fc, double fs, int degree ) {
     }
 } /* ButterworthLowpass::ButterworthLowpass() */
 
+void ButterworthLowpass::run_filter( double* input, double* output, int buf_size ) {
+    for( int i = 0; i < buf_size; i++ ) {
+        for( int j = degree; j >= 1 ; j-- ) {
+            x[j] = x[j-1];
+            y[j] = y[j-1];
+        }
+
+        x[0] = input[i];
+        y[0] = 0.0;
+
+        for( int j = 0; j <= degree; j++ ) {
+            y[0] += b[j] * x[j];
+        }
+        for( int j = 1; j <= degree; j++ ) {
+            y[0] -= a[j] * y[j];
+        }
+
+        output[i] = y[0];
+    }
+} /* ButterworthLowpass::run_filter() */
 
 void ButterworthLowpass::print_filter( void ) {
     printf( "-------------------------------------------\n" );
     printf( "BUTTERWORTH LOW PASS FILTER " );
 
-    printf( "(Degree=%d)\n\n", degree );
+    printf( "(Degree=%d)\n", degree );
+
+    printf( "  Cutoff Frequency   : " );
+    print_frequency( cutoff_freq, true );
+    printf( "  Sampling Frequency : " );
+    print_frequency( sample_freq, true );
+    printf( "\n" );
 
     printf( "Poles (z plane)\n" );
     char complex_string[64];
@@ -320,6 +374,8 @@ ButterworthHighpass::ButterworthHighpass( double fc, double fs, int degree ) {
         throw( FILTERGEN__INVALID_DEGREE );
     }
 
+    cutoff_freq = fc;
+    sample_freq = fs;
 
     a = new double[degree+1];
     b = new double[degree+1];
@@ -381,12 +437,38 @@ ButterworthHighpass::ButterworthHighpass( double fc, double fs, int degree ) {
     }
 } /* ButterworthHighpass::ButterworthHighpass() */
 
+void ButterworthHighpass::run_filter( double* input, double* output, int buf_size ) {
+    for( int i = 0; i < buf_size; i++ ) {
+        for( int j = degree; j >= 1 ; j-- ) {
+            x[j] = x[j-1];
+            y[j] = y[j-1];
+        }
+
+        x[0] = input[i];
+        y[0] = 0.0;
+
+        for( int j = 0; j <= degree; j++ ) {
+            y[0] += b[j] * x[j];
+        }
+        for( int j = 1; j <= degree; j++ ) {
+            y[0] -= a[j] * y[j];
+        }
+
+        output[i] = y[0];
+    }
+} /* ButterworthHighpass::run_filter() */
 
 void ButterworthHighpass::print_filter( void ) {
     printf( "-------------------------------------------\n" );
     printf( "BUTTERWORTH HIGH PASS FILTER " );
 
-    printf( "(Degree=%d)\n\n", degree );
+    printf( "(Degree=%d)\n", degree );
+
+    printf( "  Cutoff Frequency   : " );
+    print_frequency( cutoff_freq, true );
+    printf( "  Sampling Frequency : " );
+    print_frequency( sample_freq, true );
+    printf( "\n" );
 
     printf( "Poles (z plane)\n" );
     char complex_string[64];
@@ -438,6 +520,9 @@ ButterworthBandpass::ButterworthBandpass( double fc, double bw, double fs, int d
         throw( FILTERGEN__CUTOFF_FREQ_TOO_HIGH );
     }
 
+    center_freq = fc;
+    bandwidth   = bw;
+    sample_freq = fs;
 
     a = new double[2*degree+1];
     b = new double[2*degree+1];
@@ -524,12 +609,40 @@ ButterworthBandpass::ButterworthBandpass( double fc, double bw, double fs, int d
     }
 } /* ButterworthBandpass::ButterworthBandpass() */
 
+void ButterworthBandpass::run_filter( double* input, double* output, int buf_size ) {
+    for( int i = 0; i < buf_size; i++ ) {
+        for( int j = degree; j >= 1 ; j-- ) {
+            x[j] = x[j-1];
+            y[j] = y[j-1];
+        }
+
+        x[0] = input[i];
+        y[0] = 0.0;
+
+        for( int j = 0; j <= degree; j++ ) {
+            y[0] += b[j] * x[j];
+        }
+        for( int j = 1; j <= degree; j++ ) {
+            y[0] -= a[j] * y[j];
+        }
+
+        output[i] = y[0];
+    }
+} /* ButterworthBandpass::run_filter() */
 
 void ButterworthBandpass::print_filter( void ) {
     printf( "-------------------------------------------\n" );
     printf( "BUTTERWORTH BAND PASS FILTER " );
 
-    printf( "(Degree=%d)\n\n", degree );
+    printf( "(Degree=%d)\n", degree );
+
+    printf( "  Cutoff Frequency   : " );
+    print_frequency( center_freq, true );
+    printf( "  Bandwidth          : " );
+    print_frequency( bandwidth, true );
+    printf( "  Sampling Frequency : " );
+    print_frequency( sample_freq, true );
+    printf( "\n" );
 
     printf( "Poles (z plane)\n" );
     char complex_string[64];

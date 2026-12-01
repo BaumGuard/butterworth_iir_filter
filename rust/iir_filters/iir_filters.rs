@@ -2,6 +2,11 @@ use num::complex::Complex;
 use std::f64::consts::{PI};
 
 pub struct Filter {
+    cutoff_freq: f64,
+    center_freq: f64,
+    bandwidth  : f64,
+    sample_freq: f64,
+
     a: Vec<f64>,
     b: Vec<f64>,
     degree: usize,
@@ -64,6 +69,11 @@ impl Filter {
         }
 
         let mut filter: Filter = Filter{
+            cutoff_freq: fc,
+            center_freq: -1.0,
+            bandwidth : -1.0,
+            sample_freq: fs,
+
             a: vec![0.0; degree+1],
             b: vec![0.0; degree+1],
             degree: degree,
@@ -167,6 +177,11 @@ impl Filter {
         }
 
         let mut filter: Filter = Filter{
+            cutoff_freq: fc,
+            center_freq: -1.0,
+            bandwidth : -1.0,
+            sample_freq: fs,
+
             a: vec![0.0; degree+1],
             b: vec![0.0; degree+1],
             degree: degree,
@@ -275,6 +290,11 @@ impl Filter {
 
 
         let mut filter: Filter = Filter{
+            cutoff_freq: -1.0,
+            center_freq: fc,
+            bandwidth  : bw,
+            sample_freq: fs,
+
             a: vec![0.0; 2*degree+1],
             b: vec![0.0; 2*degree+1],
             degree: 2*degree,
@@ -424,7 +444,28 @@ impl Filter {
             }
         }
 
-        println!( "(Degree={})\n", self.degree );
+        println!( "(Degree={})", self.degree );
+
+        match self.filter_type {
+            FilterTypes::ButterworthLowpass |
+            FilterTypes::ButterworthHighpass => {
+                print!( "  Cutoff Frequency   : " );
+                print_frequency( self.cutoff_freq, true );
+                print!( "  Sampling Frequency : " );
+                print_frequency( self.sample_freq, true );
+                println!();
+            }
+
+            FilterTypes::ButterworthBandpass => {
+                print!( "  Center Frequency   : " );
+                print_frequency( self.center_freq, true );
+                print!( "  Bandwidth          : " );
+                print_frequency( self.bandwidth, true );
+                print!( "  Sampling Frequency : " );
+                print_frequency( self.sample_freq, true );
+                println!();
+            }
+        }
 
         println!( "Poles (z plane)" );
         for i in 0..self.degree as usize {
@@ -540,3 +581,61 @@ fn complex_to_real( src: &Vec<Complex<f64>> ) -> Vec<f64> {
     }
     return real;
 } /* complex_to_real() */
+
+
+
+/*
+Print a frequency in Hz, kHz or MHz
+
+Args:
+ - freq     : Frequency in Hz
+ - newline  : Print a new line character at the end
+*/
+fn print_frequency( freq: f64, newline: bool ) {
+    let new_freq: f64 =
+        if freq < 1000.0 {
+            freq
+        }
+        else if freq >= 1000.0 && freq < 1000000.0 {
+            freq / 1000.0
+        }
+        else if freq >= 1000000.0 && freq < 1000000000.0 {
+            freq / 1000000.0
+        }
+        else {
+            freq / 1000000000.0
+        };
+
+    if new_freq % 1.0 == 0.0 {
+        if freq < 1000.0 {
+            print!( "{} Hz", freq as i64 );
+        }
+        else if freq >= 1000.0 && freq < 1000000.0 {
+            print!( "{} kHz", (freq/1000.0) as i64 );
+        }
+        else if freq >= 1000000.0 && freq < 1000000000.0 {
+            print!( "{} MHz", (freq/1000000.0)as i64 );
+        }
+        else {
+            print!( "{} GHz", (freq/1000000000.0)as i64 );
+        }
+    }
+    else {
+        if freq < 1000.0 {
+            print!( "{:.3} Hz", freq );
+        }
+        else if freq >= 1000.0 && freq < 1000000.0 {
+            print!( "{:.3} kHz", (freq/1000.0) );
+        }
+        else if freq >= 1000000.0 && freq < 1000000000.0 {
+            print!( "{:.3} MHz", (freq/1000000.0) );
+        }
+        else {
+            print!( "{:.3} GHz", (freq/1000000000.0) );
+        }
+    }
+
+    if newline {
+        println!();
+    }
+}

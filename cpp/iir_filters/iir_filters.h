@@ -24,7 +24,7 @@ public:
                 as the input array)
     - buf_size : Number of samples in the input/output buffer
     */
-    void run_filter( double* input, double* output, int buf_size );
+    virtual void run_filter( double* input, double* output, int buf_size ) = 0;
 
     /*
     Print a description of the generated filter with the filter type,
@@ -74,6 +74,17 @@ public:
     ButterworthLowpass( double fc, double fs, int degree );
 
     /*
+    Send samples through the IIR filter
+
+    Args:
+    - input    : Array of input samples
+    - output   : Array to write the filtered samples into (must be of equal size
+                as the input array)
+    - buf_size : Number of samples in the input/output buffer
+    */
+    void run_filter( double* input, double* output, int buf_size );
+
+    /*
     Print a description of the generated filter with the filter type,
     its degree and its coefficients
     */
@@ -81,6 +92,9 @@ public:
 
 private:
     ~ButterworthLowpass();
+
+    double cutoff_freq;
+    double sample_freq;
 
     double* a;
     double* b;
@@ -116,6 +130,17 @@ public:
     ButterworthHighpass( double fc, double fs, int degree );
 
     /*
+    Send samples through the IIR filter
+
+    Args:
+    - input    : Array of input samples
+    - output   : Array to write the filtered samples into (must be of equal size
+                as the input array)
+    - buf_size : Number of samples in the input/output buffer
+    */
+    void run_filter( double* input, double* output, int buf_size );
+
+    /*
     Print a description of the generated filter with the filter type,
     its degree and its coefficients
     */
@@ -123,6 +148,9 @@ public:
 
 private:
     ~ButterworthHighpass();
+
+    double cutoff_freq;
+    double sample_freq;
 
     double* a;
     double* b;
@@ -161,6 +189,17 @@ public:
     ButterworthBandpass( double fc, double bw, double fs, int degree );
 
     /*
+    Send samples through the IIR filter
+
+    Args:
+    - input    : Array of input samples
+    - output   : Array to write the filtered samples into (must be of equal size
+                as the input array)
+    - buf_size : Number of samples in the input/output buffer
+    */
+    void run_filter( double* input, double* output, int buf_size );
+
+    /*
     Print a description of the generated filter with the filter type,
     its degree and its coefficients
     */
@@ -168,6 +207,10 @@ public:
 
 private:
     ~ButterworthBandpass();
+
+    double center_freq;
+    double bandwidth;
+    double sample_freq;
 
     double* a;
     double* b;

@@ -7,6 +7,11 @@
 
 
 struct Filter {
+    double cutoff_freq;
+    double center_freq;
+    double bandwidth;
+    double sample_freq;
+
     double* a;
     double* b;
     int degree;
@@ -198,6 +203,10 @@ int butterworth_lowpass( Filter** filter, double fc, double fs, int degree ) {
     }
 
     (*filter) = (Filter*) malloc( sizeof(Filter) );
+
+    (*filter)->cutoff_freq = fc;
+    (*filter)->sample_freq = fs;
+
     (*filter)->a = (double*) calloc( degree+1, sizeof(double) );
     (*filter)->b = (double*) calloc( degree+1, sizeof(double) );
     (*filter)->degree = degree;
@@ -276,6 +285,10 @@ int butterworth_highpass( Filter** filter, double fc, double fs, int degree ) {
 
 
     (*filter) = (Filter*) malloc( sizeof(Filter) );
+
+    (*filter)->cutoff_freq = fc;
+    (*filter)->sample_freq = fs;
+
     (*filter)->a = (double*) calloc( degree+1, sizeof(double) );
     (*filter)->b = (double*) calloc( degree+1, sizeof(double) );
     (*filter)->degree = degree;
@@ -354,6 +367,11 @@ int butterworth_bandpass( Filter** filter, double fc, double bw, double fs, int 
 
 
     (*filter) = (Filter*) malloc( sizeof(Filter) );
+
+    (*filter)->center_freq = fc;
+    (*filter)->bandwidth = bw;
+    (*filter)->sample_freq = fs;
+
     (*filter)->a = (double*) calloc( 2*degree+1, sizeof(double) );
     (*filter)->b = (double*) calloc( 2*degree+1, sizeof(double) );
     (*filter)->degree = 2*degree;
@@ -431,7 +449,6 @@ int butterworth_bandpass( Filter** filter, double fc, double bw, double fs, int 
     }
 
     double gain_normalization = cabs(a_sum / b_sum);
-    printf("%f %f - %f %f\n", creal(a_sum), cimag(a_sum), creal(b_sum), cimag(b_sum));
 
     // Normalize the numerator (b) coefficients and turn around their order
     // to map e.g. z^0 to z^-2 and z^1 to z^-1
@@ -470,6 +487,53 @@ void run_filter( Filter* filter, double* input, double* output, int buf_size ) {
     }
 } /* run_filter() */
 
+/*
+Print a frequency in Hz, kHz or MHz
+
+Args:
+ - freq     : Frequency in Hz
+ - newline  : Print a new line character at the end
+*/
+void print_frequency( double freq, bool newline ) {
+    double new_freq;
+    if( freq < 1000.0 ) {
+        new_freq = freq;
+    }
+    else if( freq >= 1000.0 && freq < 1000000.0 ) {
+        new_freq = freq / 1000.0;
+    }
+    else if( freq >= 1000000.0 && freq < 1000000000.0 ) {
+        new_freq = freq / 1000000.0;
+    }
+
+    if( fmod(new_freq, 1.0) == 0.0 ) {
+        if( freq < 1000.0 ) {
+            printf( "% 4d Hz", (int)freq );
+        }
+        else if( freq >= 1000.0 && freq < 1000000.0 ) {
+            printf( "% 4d kHz", (int)(freq/1000.0) );
+        }
+        else if( freq >= 1000000.0 && freq < 1000000000.0 ) {
+            printf( "% 4d MHz", (int)(freq/1000000.0) );
+        }
+    }
+    else {
+        if( freq < 1000.0 ) {
+            printf( "%.3f Hz", freq );
+        }
+        else if( freq >= 1000.0 && freq < 1000000.0 ) {
+            printf( "%.3f kHz", (freq/1000.0) );
+        }
+        else if( freq >= 1000000.0 && freq < 1000000000.0 ) {
+            printf( "%.3f MHz", (freq/1000000.0) );
+        }
+    }
+
+    if( newline ) {
+        printf( "\n" );
+    }
+} /* print_frequency() */
+
 
 void print_filter( Filter* filter ) {
     if( filter == NULL ) {
@@ -492,9 +556,28 @@ void print_filter( Filter* filter ) {
             break;
     }
 
-    printf( "(Degree=%d)\n\n", filter->degree );
+    printf( "(Degree=%d)\n", filter->degree );
 
-    printf( "Poles (z plane)\n" );
+    switch( filter->type ) {
+        case BUTTERWORTH_LOWPASS:
+        case BUTTERWORTH_HIGHPASS:
+            printf( "  Cutoff Frequency   : " );
+            print_frequency( filter->cutoff_freq, true );
+            printf( "  Sampling Frequency : " );
+            print_frequency( filter->sample_freq, true );
+            break;
+
+        case BUTTERWORTH_BANDPASS:
+            printf( "  Center Frequency   : " );
+            print_frequency( filter->center_freq, true );
+            printf( "  Bandwidth          : " );
+            print_frequency( filter->bandwidth, true );
+            printf( "  Sampling Frequency : " );
+            print_frequency( filter->sample_freq, true );
+            break;
+    }
+
+    printf( "\nPoles (z plane)\n" );
     char complex_string[64];
     for( int i = 0; i < filter->degree; i++ ) {
         memset( complex_string, 0, 64 );
