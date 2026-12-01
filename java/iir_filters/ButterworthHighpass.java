@@ -1,3 +1,5 @@
+package iir_filters;
+
 public class ButterworthHighpass extends Filter {
     /*
     Create a Butterworth high pass filter

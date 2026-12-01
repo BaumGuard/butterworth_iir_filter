@@ -1,4 +1,6 @@
-class ButterworthLowpass extends Filter {
+package iir_filters;
+
+public class ButterworthLowpass extends Filter {
     /*
     Create a Butterworth low pass filter
 
