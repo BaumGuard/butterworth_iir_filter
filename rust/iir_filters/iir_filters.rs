@@ -480,9 +480,9 @@ impl Filter {
         println!( "\nCoefficients" );
         for i in 0..=self.degree as usize {
             println!(
-                "  a[{}]={:.5}    b[{}]={:.5}",
-                -(i as i32), self.a[i],
-                -(i as i32), self.b[i]
+                "  a[{:>2}]={}{:.5}    b[{:>2}]={}{:.5}",
+                -(i as i32), if self.a[i] >= 0.0 { " " } else { "" }, self.a[i],
+                -(i as i32), if self.b[i] >= 0.0 { " " } else { "" }, self.b[i]
             );
         }
 
@@ -608,16 +608,16 @@ fn print_frequency( freq: f64, newline: bool ) {
 
     if new_freq % 1.0 == 0.0 {
         if freq < 1000.0 {
-            print!( "{} Hz", freq as i64 );
+            print!( "{:>3} Hz", freq as i64 );
         }
         else if freq >= 1000.0 && freq < 1000000.0 {
-            print!( "{} kHz", (freq/1000.0) as i64 );
+            print!( "{:>3} kHz", (freq/1000.0) as i64 );
         }
         else if freq >= 1000000.0 && freq < 1000000000.0 {
-            print!( "{} MHz", (freq/1000000.0)as i64 );
+            print!( "{:>3} MHz", (freq/1000000.0)as i64 );
         }
         else {
-            print!( "{} GHz", (freq/1000000000.0)as i64 );
+            print!( "{:>3} GHz", (freq/1000000000.0)as i64 );
         }
     }
     else {
