@@ -88,6 +88,9 @@ void print_help() {
         "  lowpass  : Butterworth low pass filter\n"
         "  highpass : Butterworth high pass filter\n"
         "  bandpass : Butterworth band pass filter\n"
+        "             Either with the parameters\n"
+        "              - center and bandwidth\n"
+        "              - lower and upper\n"
         "\n"
         "\n"
         "PARAMETERS\n"
@@ -95,6 +98,8 @@ void print_help() {
         "  sample_freq=<freq>   : Sampling frequency in Hz, kHz or MHz\n"
         "  degree=<degree>      : Filter degree (at least 2)\n"
         "  center=<freq>        : Center frequency in Hz, kHz or MHz (only for band pass filters)\n"
+        "  lower=<freq>         : Lower frequency in Hz, kHz or MHz (only for band pass filters)\n"
+        "  upper=<freq>         : Upper frequency in Hz, kHz or MHz (only for band pass filters)\n"
         "  bandwidth=<freq>     : Filter bandwidth in Hz, kHz or MHz (only for band pass filters)\n"
         "\n"
         "Specifying frequencies\n"
@@ -153,6 +158,7 @@ int main( int argc, char* argv[] ) {
 
 
     double cutoff_freq, center_freq, bandwidth, sample_freq;
+    double lower_freq, upper_freq;
     int degree;
     Filter* filter;
 
@@ -164,7 +170,7 @@ int main( int argc, char* argv[] ) {
                 printf( "[ERROR] Too few arguments given\n" );
                 printf( "A Butterworth low pass filter needs the following parameters:\n" );
                 printf( "- cutoff\n" );
-                printf( "- sample_rate\n" );
+                printf( "- sample_freq\n" );
                 printf( "- degree\n" );
                 return -1;
             }
@@ -198,7 +204,7 @@ int main( int argc, char* argv[] ) {
                 printf( "[ERROR] Too few arguments given\n" );
                 printf( "A Butterworth high pass filter needs the following parameters:\n" );
                 printf( "- cutoff\n" );
-                printf( "- sample_rate\n" );
+                printf( "- sample_freq\n" );
                 printf( "- degree\n" );
                 return -1;
             }
@@ -231,21 +237,64 @@ int main( int argc, char* argv[] ) {
             if( argc < 6 ) {
                 printf( "[ERROR] Too few arguments given\n" );
                 printf( "A Butterworth band pass filter needs the following parameters:\n" );
-                printf( "- center\n" );
-                printf( "- bandwidth\n" );
-                printf( "- sample_rate\n" );
-                printf( "- degree\n" );
+                printf( "- center, bandwidth, sample_freq, degree\n" );
+                printf( "OR\n" );
+                printf( "- lower, upper, sample_freq, degree\n" );
                 return -1;
             }
 
+            bool from_to = false;
+
             for( int i = 2; i < argc; i++ ) {
                 if( str_starts_with(argv[i], "center") ) {
+                    if( from_to ) {
+                        printf(
+                            "[ERROR] 'center' is an invalid argument if you use\n"
+                            "        the range based band pass filter creation with\n"
+                            "        'lower' and 'upper'\n"
+                        );
+                        return -1;
+                    }
                     split_string( argv[i], '=', left_buf, right_buf, BUF_LEN );
                     center_freq = str_to_double( right_buf );
                 }
                 else if( str_starts_with(argv[i], "bandwidth") ) {
+                    if( from_to ) {
+                        printf(
+                            "[ERROR] 'bandwidth' is an invalid argument if you use\n"
+                            "        the range based band pass filter creation with\n"
+                            "        'lower' and 'upper'\n"
+                        );
+                        return -1;
+                    }
                     split_string( argv[i], '=', left_buf, right_buf, BUF_LEN );
                     bandwidth = str_to_double( right_buf );
+                }
+                else if( str_starts_with(argv[i], "lower") ) {
+                    from_to = true;
+                    if( !from_to ) {
+                        printf(
+                            "[ERROR] 'lower' is an invalid argument if you use\n"
+                            "        the width based band pass filter creation with\n"
+                            "        'center' and 'bandwidth'\n"
+                        );
+                        return -1;
+                    }
+                    split_string( argv[i], '=', left_buf, right_buf, BUF_LEN );
+                    lower_freq = str_to_double( right_buf );
+                }
+                else if( str_starts_with(argv[i], "upper") ) {
+                    from_to = true;
+                    if( !from_to ) {
+                        printf(
+                            "[ERROR] 'upper' is an invalid argument if you use\n"
+                            "        the width based band pass filter creation with\n"
+                            "        'center' and 'bandwidth'\n"
+                        );
+                        return -1;
+                    }
+                    split_string( argv[i], '=', left_buf, right_buf, BUF_LEN );
+                    upper_freq = str_to_double( right_buf );
                 }
                 else if( str_starts_with(argv[i], "sample_freq") ) {
                     split_string( argv[i], '=', left_buf, right_buf, BUF_LEN );
@@ -261,7 +310,10 @@ int main( int argc, char* argv[] ) {
                 }
             }
 
-            butterworth_bandpass( &filter, center_freq, bandwidth, sample_freq, degree );
+            if( !from_to )
+                butterworth_bandpass( &filter, center_freq, bandwidth, sample_freq, degree );
+            else
+                butterworth_bandpass_from_to( &filter, lower_freq, upper_freq, sample_freq, degree );
 
             break;
     }
