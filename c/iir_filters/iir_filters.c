@@ -463,6 +463,24 @@ int butterworth_bandpass( Filter** filter, double fc, double bw, double fs, int 
 } /* butterworth_bandpass() */
 
 
+int butterworth_bandpass_from_to(
+    Filter** filter, double lower_freq, double upper_freq, double fs, int degree
+)
+{
+    if( lower_freq < 0.0 || upper_freq < 0.0 ) {
+        return FILTERGEN__NEGATIVE_FREQ;
+    }
+    if( upper_freq <= lower_freq ) {
+        return FILTERGEN__INVALID_FREQ;
+    }
+
+    double fc = (upper_freq + lower_freq) / 2.0;
+    double bw = (upper_freq - lower_freq) / 2.0;
+
+    return butterworth_bandpass( filter, fc, bw, fs, degree );
+} /* butterworth_bandpass_from_to() */
+
+
 /*----------------------------------------------------------------------------*/
 
 

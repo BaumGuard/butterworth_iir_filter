@@ -30,6 +30,7 @@ pub enum FilterTypes {
 pub enum FilterException {
     CutoffFreqTooHigh,
     NegativeFreq,
+    InvalidFreq,
     InvalidDegree
 }
 
@@ -391,6 +392,48 @@ impl Filter {
 
         return Ok( filter );
     } /* butterworth_bandpass() */
+
+
+
+    /*
+    Create a Butterworth band pass filter
+
+    Args:
+     - lower_freq : Lower frequency of the passband in Hz
+     - upper_freq : Upper frequency of the passband in Hz
+     - fs         : Sampling frequency in Hz
+     - degree     : Degree of the Butterworth filter
+
+    Returns:
+    - Result<Filter, FilterException>
+        -> On Success: Ok(Filter)
+        -> On Failure:
+            - Err( FilterException::CutoffFreqTooHigh )
+                (The center frequency must be smaller than fs/2 and the band
+                may also not stretch to frequencies lower than 0 Hz or higher
+                than fs/2) -> Sampling theorem
+            - Err( FilterException::InvalidFreq )
+                (If upper_freq is less than lower_freq)
+            - Err( FilterException::NegativeFreq )
+                (If fc or fs are negative - must be positive)
+            - Err( FilterException::InvalidDegree )
+                (The degree must be at least 2)
+    */
+    pub fn butterworth_bandpass_from_to( lower_freq: f64, upper_freq: f64, fs: f64, degree: usize )
+        -> Result<Filter, FilterException>
+    {
+        if lower_freq < 0.0 || upper_freq < 0.0 {
+            return Err( FilterException::NegativeFreq );
+        }
+        if upper_freq <= lower_freq {
+            return Err( FilterException::InvalidFreq );
+        }
+
+        let fc: f64 = (lower_freq + upper_freq) / 2.0;
+        let bw: f64 = (upper_freq - lower_freq) / 2.0;
+
+        return Self::butterworth_bandpass( fc, bw, fs, degree );
+    } /* butterworth_bandpass_from_to() */
 
 
     /*

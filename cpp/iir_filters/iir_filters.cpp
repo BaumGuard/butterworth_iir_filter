@@ -609,6 +609,24 @@ ButterworthBandpass::ButterworthBandpass( double fc, double bw, double fs, int d
     }
 } /* ButterworthBandpass::ButterworthBandpass() */
 
+
+static ButterworthBandpass* ButterworthBandpass::from_to(
+    double lower_freq, double upper_freq, double fs, int degree ) {
+
+    if( lower_freq < 0.0 || upper_freq < 0.0 ) {
+        throw( FILTERGEN__NEGATIVE_FREQ );
+    }
+    if( upper_freq <= lower_freq ) {
+        throw( FILTERGEN__INVALID_FREQ );
+    }
+
+    double fc = (upper_freq + lower_freq) / 2.0;
+    double bw = (upper_freq - lower_freq) / 2.0;
+
+    return new ButterworthBandpass( fc, bw, fs, degree );
+} /* ButterworthBandpass::from_to() */
+
+
 void ButterworthBandpass::run_filter( double* input, double* output, int buf_size ) {
     for( int i = 0; i < buf_size; i++ ) {
         for( int j = degree; j >= 1 ; j-- ) {

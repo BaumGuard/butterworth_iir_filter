@@ -64,12 +64,22 @@ if( status ) {
     return -1;
 }
 
-// Low pass filter with
+// Band pass filter with
 // - Center frequency: 5 kHz
 // - Bandwidth: 1 kHz
 // - Sampling frequency: 48 kHz
 // - Degree: 2
 int status = butterworth_bandpass( &filter, 5.0, 1.0, 48.0, 2 );
+if( status ) {
+    return -1;
+}
+
+// Band pass filter with
+// - Lower frequency: 2 kHz
+// - Upper frequency: 10 kHz
+// - Sampling frequency: 48 kHz
+// - Degree: 2
+int status = butterworth_bandpass_from_to( &filter, 2.0, 10.0, 48.0, 2 );
 if( status ) {
     return -1;
 }
@@ -125,6 +135,13 @@ Filter* filter = new ButterworthHighpass( 5.0, 48.0, 2 );
 // - Sampling frequency: 48 kHz
 // - Degree: 2
 Filter* filter = new ButterworthBandpass( 5.0, 1.0, 48.0, 2 );
+
+// Band pass filter with
+// - Lower frequency: 2 kHz
+// - Upper frequency: 10 kHz
+// - Sampling frequency: 48 kHz
+// - Degree: 2
+Filter* filter = ButterworthBandpass::from_to( 2.0, 10.0, 48.0, 2 );
 ```
 
 Run samples through the filter
@@ -172,12 +189,19 @@ Filter filter = new ButterworthLowpass( 5.0, 48.0, 2 );
 // - Degree: 2
 Filter filter = new ButterworthHighpass( 5.0, 48.0, 2 );
 
-// Low pass filter with
+// Band pass filter with
 // - Center frequency: 5 kHz
 // - Bandwidth: 1 kHz
 // - Sampling frequency: 48 kHz
 // - Degree: 2
 Filter filter = new ButterworthBandpass( 5.0, 1.0, 48.0, 2 );
+
+// Band pass filter with
+// - Lower frequency: 2 kHz
+// - Upper frequency: 10 kHz
+// - Sampling frequency: 48 kHz
+// - Degree: 2
+Filter filter = ButterworthBandpass.from_to( 2.0, 10.0, 48.0, 2 );
 ```
 
 Run samples through the filter
@@ -234,13 +258,24 @@ let mut filter: Filter =
         Err(e)    => panic!( "Error" )
     };
 
-// Low pass filter with
+// Band pass filter with
 // - Center frequency: 5 kHz
 // - Bandwidth: 1 kHz
 // - Sampling frequency: 48 kHz
 // - Degree: 2
 let mut filter: Filter = 
     match Filter::butterworth_bandpass( 5.0, 1.0, 48.0, 2 ) {
+        Ok(value) => value,
+        Err(e)    => panic!( "Error" )
+    };
+
+// Band pass filter with
+// - Lower frequency: 2 kHz
+// - Upper frequency: 10 kHz
+// - Sampling frequency: 48 kHz
+// - Degree: 2
+let mut filter: Filter = 
+    match Filter::butterworth_bandpass_from_to( 2.0, 10.0, 48.0, 2 ) {
         Ok(value) => value,
         Err(e)    => panic!( "Error" )
     };

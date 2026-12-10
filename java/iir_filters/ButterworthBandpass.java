@@ -124,6 +124,48 @@ public class ButterworthBandpass extends Filter {
 
 
     /*
+    Create a Butterworth band pass filter with a lower and an
+    upper frequency
+
+    Args:
+     - lower_freq : Lower frequency of the passband in Hz
+     - upper_freq : Upper frequency of the passband in Hz
+     - fs         : Sampling frequency in Hz
+     - degree     : Degree of the Butterworth filter
+
+    Throws ArithmeticException:
+    - Cutoff frequency too high
+        (The center frequency must be smaller than fs/2 and the band
+         may also not stretch to frequencies lower than 0 Hz or higher
+         than fs/2) -> Sampling theorem
+    - Negative frequency
+        (If fc or fs are negative - must be positive)
+    - Invalid frequency
+        (If the upper frequency is less than the lower frequency)
+    - Invalid degree
+        (The degree must be at least 2)
+    */
+    public static ButterworthBandpass from_to(
+        double lower_freq, double upper_freq, double fs, int degree
+    )
+    {
+        if( lower_freq < 0.0 || upper_freq < 0.0 ) {
+            throw new ArithmeticException( "ERROR: Negative frequency" );
+        }
+        if( upper_freq <= lower_freq ) {
+            throw new ArithmeticException(
+                "ERROR: Upper frequency is less than lower frequency"
+            );
+        }
+
+        double fc = (upper_freq + lower_freq) / 2.0;
+        double bw = (upper_freq - lower_freq) / 2.0;
+
+        return new ButterworthBandpass( fc, bw, fs, degree );
+    } /* from_to() */
+
+
+    /*
     Send samples through the IIR filter
 
     Args:

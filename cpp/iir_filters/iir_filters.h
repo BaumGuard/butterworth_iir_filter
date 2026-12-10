@@ -7,6 +7,7 @@
 enum FilterExceptions {
     FILTERGEN__CUTOFF_FREQ_TOO_HIGH,
     FILTERGEN__NEGATIVE_FREQ,
+    FILTERGEN__INVALID_FREQ,
     FILTERGEN__INVALID_DEGREE
 };
 
@@ -187,6 +188,33 @@ public:
         (The degree must be at least 2)
     */
     ButterworthBandpass( double fc, double bw, double fs, int degree );
+
+
+    /*
+    Create a Butterworth band pass filter with a lower and an
+    upper frequency
+
+    Args:
+     - lower_freq : Lower frequency of the passband in Hz
+     - upper_freq : Upper frequency of the passband in Hz
+     - fs         : Sampling frequency in Hz
+     - degree     : Degree of the Butterworth filter
+
+    Throws:
+    - FILTERGEN__CUTOFF_FREQ_TOO_HIGH
+        (The center frequency must be smaller than fs/2 and the band
+         may also not stretch to frequencies lower than 0 Hz or higher
+         than fs/2) -> Sampling theorem
+    - FILTERGEN__INVALID_FREQ
+        (If upper_freq is equal or smaller than lower_freq)
+    - FILTERGEN__NEGATIVE_FREQ
+        (If fc or fs are negative - must be positive)
+    - FILTERGEN__INVALID_DEGREE
+        (The degree must be at least 2)
+    */
+    static ButterworthBandpass* from_to(
+        double lower_freq, double upper_freq, double fs, int degree );
+
 
     /*
     Send samples through the IIR filter
